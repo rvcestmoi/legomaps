@@ -1,4 +1,4 @@
-﻿import math
+import math
 import ign
 import alignment
 from lidar import roof_courses
@@ -133,7 +133,7 @@ def fetch(lat, lon, size):
     return data["elements"]
 
 
-def map_plan(lat, lon, size, n, source, use_lidar=True, align=True):
+def map_plan(lat, lon, size, n, source, use_lidar=True, align=True, walk=False):
     use_ign = source == "ign" or (source == "auto" and 41 <= lat <= 51.2 and -5.3 <= lon <= 9.7)
     pixels = math.ceil(n*math.sqrt(2)) if align else n
     extent = size*pixels/n
@@ -183,13 +183,19 @@ def map_plan(lat, lon, size, n, source, use_lidar=True, align=True):
     angle = alignment.direction(ways,lat,lon,size) if align else 0.0
     photo = alignment.rotate_raster(photo,angle,pixels/n,512)
     heights = alignment.rotate_raster(heights,angle,pixels/n,n)
-    plan = assemble(terrain(ways,lat,lon,size,n,photo,heights,sources,angle,align))
+    grid = terrain(ways,lat,lon,size,n,photo,heights,sources,angle,align,walk)
+    if walk:
+        # Keep each column as palette indices, without calculating a parts list.
+        codes = {color: str(i) for i,color in enumerate(COLORS)}
+        return {"palette": list(COLORS), "cells": ["".join(codes[v] for v in cell) for row in grid for cell in row],
+                "sources": " · ".join(sources)}
+    plan = assemble(grid)
     plan["rotation"] = round(math.degrees(angle),2)
     plan["sources"] = " · ".join(sources)
     return plan
 
 
-def terrain(ways, lat, lon, size, n=N, photo=None, heights=None, sources=None, angle=0, align=False):
+def terrain(ways, lat, lon, size, n=N, photo=None, heights=None, sources=None, angle=0, align=False, walk=False):
     scale = n * 6
     layers = [Image.new("L", (scale, scale)) for _ in range(3)]
     ids = Image.new("I", (scale,scale))
@@ -243,7 +249,7 @@ def terrain(ways, lat, lon, size, n=N, photo=None, heights=None, sources=None, a
             continue
         model = buildings[owner]
         clipped = any(x < 0 or y < 0 or x > scale or y > scale for x,y in model.points)
-        if clipped and count*(size/n)**2 < .22*model.area():
+        if not walk and clipped and count*(size/n)**2 < .22*model.area():
             fragments.add(owner)
     if fragments:
         owners = {xy: 0 if owner in fragments else owner for xy,owner in owners.items()}
@@ -278,7 +284,7 @@ def terrain(ways, lat, lon, size, n=N, photo=None, heights=None, sources=None, a
                 cell += buildings[owner].column(x,y,(x,y) in boundary[owner],measured.get((x,y)))
             row.append(cell)
         grid.append(row)
-    if all(cell == ["Beige"] for row in grid for cell in row):
+    if not walk and all(cell == ["Beige"] for row in grid for cell in row):
         raise ValueError("Aucun détail visible à cette échelle. Changez de centre ou de largeur.")
     return grid
 
@@ -320,7 +326,24 @@ def demo():
 
 @app.get("/")
 def index():
-    return render_template("index.html", colors=COLORS, key=os.getenv("GOOGLE_MAPS_API_KEY"), script_version=Path(app.static_folder, "main.js").stat().st_mtime_ns)
+    return render_template("index.html", colors=COLORS, key=os.getenv("GOOGLE_MAPS_API_KEY"), script_version=max(path.stat().st_mtime_ns for path in Path(app.static_folder).glob("*.js")))
+
+
+@lru_cache(maxsize=24)
+def walk_tile(lat, lon, source, lidar):
+    return map_plan(lat, lon, 192, 192, source, lidar, align=False, walk=True)
+
+
+@app.post("/walk")
+def walk():
+    try:
+        lat,lon = center(request.form.get("center",""))
+        source = request.form.get("source","auto")
+        if source not in ("auto","osm","ign"):
+            raise ValueError("Source invalide")
+        return walk_tile(round(lat,7),round(lon,7),source,request.form.get("relief")!="estimated")
+    except (ValueError, KeyError, requests.RequestException):
+        return {"error": "Zone indisponible"}, 502
 
 
 @app.post("/plan")

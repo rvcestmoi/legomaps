@@ -64,7 +64,7 @@ function navigate(dx,dy,keyboard=false){
 }
 const arrows={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}
 document.addEventListener('keydown',e=>{
-  if(!arrows[e.key]||e.ctrlKey||e.altKey||e.metaKey||drag||!view||view.fiction)return
+  if(el('walk').open||!arrows[e.key]||e.ctrlKey||e.altKey||e.metaKey||drag||!view||view.fiction)return
   if(e.target.closest('input,textarea,select,[contenteditable]'))return
   e.preventDefault()
   navigate(...arrows[e.key],true)
@@ -232,7 +232,8 @@ async function generate(demo){
       el('studs').value=String(n)
       el('size').dispatchEvent(new Event('change',{bubbles:true}))
     }
-    view={rotation,n,size:Number(el('size').value),fiction:demo==='house'}
+    view={steps,rotation,n,size:Number(el('size').value),fiction:demo==='house',center:readCenter()}
+    el('startWalk').disabled=false
     el('navigation').hidden=view.fiction
     canvasView.classList.toggle('fiction',view.fiction)
     preview(steps,n,rotation)

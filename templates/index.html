@@ -17,6 +17,16 @@ small{color:#496269}#map{height:300px}table{width:100%;border-collapse:collapse;
 #preview{cursor:grab;touch-action:none;user-select:none}#preview.moving{cursor:grabbing}#preview.fiction{cursor:default;touch-action:auto}
 #navigation button{width:38px;padding:5px;margin:2px;font-size:19px}
 #moveStatus{color:#006953;min-height:1.6em;font-size:14px}
+#walk{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#193847;color:white;overflow:hidden}
+body:has(#walk[open]){overflow:hidden}
+#street{width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+#street:active{cursor:grabbing}
+.walkbar,#walkInfo{position:absolute;background:#102e36ed;padding:10px 16px;border-radius:16px;left:2%;top:16px;right:2%;display:flex;align-items:center;gap:12px;font-size:14px;flex-wrap:wrap}
+.walkbar button{width:auto;margin:0;padding:8px 14px}#here{margin-left:auto;background:#ffcf55;color:#18323c}
+.walkbar.bottom{bottom:14px;top:auto;justify-content:space-between;pointer-events:none}
+.walkbar small{color:#c3d6d5}
+#radar{position:absolute;width:min(25vw,172px);right:2%;top:110px;border:3px solid white;border-radius:50%;background:#193847;pointer-events:none}
+#walkInfo{top:110px;right:auto;max-width:60%;pointer-events:none}#walkInfo:empty{display:none}
 </style>
 <header><b>● ● ● &nbsp; LEGOMAPS</b><h1>Mon quartier en briques</h1><span id="format"></span></header>
 <main>
@@ -32,7 +42,7 @@ small{color:#496269}#map{height:300px}table{width:100%;border-collapse:collapse;
 <label>Précision<select name="studs" id="studs"><option value="64">64 × 64 · 4 plaques</option><option value="96" selected>96 × 96 · 9 plaques</option><option value="128">128 × 128 · 16 plaques</option><option value="32">32 × 32 · 1 plaque</option></select></label><p id="scale"></p><button>Générer la maquette</button><button type="button" class="secondary" id="versailles">Versailles · IGN hors ligne</button><button type="button" class="secondary" id="house">Tester une maison · 40 m</button><button type="button" class="secondary" id="demo">Voir Paris hors ligne</button></form>
 <div id="status" role="status"></div>
 <small>Les limites de la zone sont envoyées à OpenStreetMap ou à Overpass et, selon la source, à l’IGN.</small></section>
-<article><h2 id="title">Versailles · IGN · 40 m</h2><div class="tools"><button id="rotate">↻ 90°</button><button id="flat">Vue du dessus</button><button id="zoom">Plein écran</button><b id="orientation"></b></div><div id="navigation">
+<article><h2 id="title">Versailles · IGN · 40 m</h2><div class="tools"><button id="startWalk" class="secondary" disabled>Mode balade</button><button id="rotate">↻ 90°</button><button id="flat">Vue du dessus</button><button id="zoom">Plein écran</button><b id="orientation"></b></div><div id="navigation">
 <button data-move="ArrowLeft" aria-label="Vers la gauche">←</button>
 <button data-move="ArrowUp" aria-label="Vers le haut">↑</button>
 <button data-move="ArrowDown" aria-label="Vers le bas">↓</button>
@@ -47,7 +57,15 @@ small{color:#496269}#map{height:300px}table{width:100%;border-collapse:collapse;
 <article id="stepView"><h2>Notice de montage</h2><select id="step"></select><div id="detail"></div></article></div>
 <p>Posez les plaques à plat dans le sens de la notice. Commencez en haut à gauche. Chaque contour noir délimite une brique. Les zones estompées montrent le support déjà monté. Les hauteurs sont simplifiées.</p>
 <p id="sources"></p><p>© <a href="https://www.openstreetmap.org/copyright">Contributeurs OpenStreetMap</a> · ODbL</p><div id="sheets"></div></div>
+<dialog id="walk">
+<canvas id="street" tabindex="0" aria-label="Vue à la première personne"></canvas>
+<div class="walkbar"><strong>◉ &nbsp; BALADE</strong><span id="position"></span><button id="here">Maquette ici</button><button id="leave">Quitter ×</button></div>
+<canvas id="radar" width="172" height="172"></canvas>
+<div id="walkInfo" role="status"></div>
+<div class="walkbar bottom"><span>ZQSD / WASD · Marcher &nbsp; ⬆ ⬇ · Avancer, reculer &nbsp; ⬅ ➡ · Tourner &nbsp; Souris · Glisser pour regarder &nbsp; Maj · Courir</span><small id="credits"></small></div>
+</dialog>
 <script>const colors={{colors|tojson}}</script><script src="/static/main.js?v={{script_version}}"></script>
+<script src="/static/walk.js?v={{script_version}}"></script>
 {% if key %}<script async src="https://maps.googleapis.com/maps/api/js?key={{key}}&callback=initMap"></script>{% endif %}
 </html>
 

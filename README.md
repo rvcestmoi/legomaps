@@ -48,3 +48,16 @@ Les exemples aligned.json, aligned_lidar.json et aligned.png utilisent les même
 Faites glisser la maquette avec la souris ou le doigt. Les flèches du clavier et celles au-dessus de la maquette déplacent le centre de 10 % du côté dans la direction affichée à l’écran. La vue du dessus et les rotations sont conservées. Les flèches restent disponibles pour modifier les champs du formulaire.
 
 Après 420 ms sans mouvement, la zone, la notice et la liste des briques sont recalculées en ligne. Cela fonctionne aussi depuis les exemples géographiques hors ligne de Versailles et Paris. La maison fictive ne possède pas de coordonnées. Si Google Maps est intégré, un clic ou un déplacement sur la carte recalcule également la zone.
+
+### Mode balade
+
+Ouvrez « Mode balade » pour marcher dans le quartier de la maquette affichée. La vue nécessite WebGL 2. Le départ est placé sur un espace libre, de préférence une rue. La mini-carte garde le nord en haut.
+
+- ZQSD ou WASD pour marcher, Maj pour courir.
+- Flèches haut et bas pour avancer ou reculer, gauche et droite pour tourner.
+- Faites glisser la souris pour regarder autour de vous.
+- « Maquette ici » génère une notice au point atteint. Échap ou « Quitter » conserve la maquette initiale.
+
+La balade utilise une grille orientée au nord de 1 m par tenon. Le détail peut donc différer de la maquette alignée. Le programme charge une zone de 192 m de côté et demande les voisines à moins de 84 m du bord. Il conserve jusqu’à 12 zones dans le navigateur pendant la balade et 24 dans le serveur Python pendant son exécution. Les coordonnées des zones sont envoyées aux services cartographiques selon la source choisie. Si une zone manque, sa limite reste bloquée et un nouvel essai a lieu après 30 secondes. Si la première requête échoue ou pour la maison fictive, la balade reste limitée à la plaque locale.
+
+Le test « python check_walk.py » simule un aller-retour entre deux zones sans réseau avec Edge et Playwright.
