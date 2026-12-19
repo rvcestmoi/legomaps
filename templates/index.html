@@ -13,7 +13,11 @@ small{color:#496269}#map{height:300px}table{width:100%;border-collapse:collapse;
 #status{color:#993700}.sheet{break-before:page}#sheets{display:none}
 @media(max-width:800px){main,.layout{grid-template-columns:1fr}}
 @media print{body{background:white;padding:0}main,button,footer,#stepView{display:none}.layout,#sheets{display:block}.sheet canvas{width:95%;margin:auto}section{padding:0}h1{font-size:24px}td{padding:1px}i{print-color-adjust:exact}}
-.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tools button{width:auto;font-size:14px;margin:0;padding:8px 12px}#preview{background:#edf1f4;border-radius:14px;margin:12px 0;object-fit:contain;max-height:76vh}#preview:fullscreen{max-height:none}#detail{overflow:auto}#detail canvas{min-width:680px}</style>
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tools button{width:auto;font-size:14px;margin:0;padding:8px 12px}#preview{background:#edf1f4;border-radius:14px;margin:12px 0;object-fit:contain;max-height:76vh}#preview:fullscreen{max-height:none}#detail{overflow:auto}#detail canvas{min-width:680px}
+#preview{cursor:grab;touch-action:none;user-select:none}#preview.moving{cursor:grabbing}#preview.fiction{cursor:default;touch-action:auto}
+#navigation button{width:38px;padding:5px;margin:2px;font-size:19px}
+#moveStatus{color:#006953;min-height:1.6em;font-size:14px}
+</style>
 <header><b>● ● ● &nbsp; LEGOMAPS</b><h1>Mon quartier en briques</h1><span id="format"></span></header>
 <main>
 <section><h2>Choisir la zone</h2>
@@ -28,7 +32,13 @@ small{color:#496269}#map{height:300px}table{width:100%;border-collapse:collapse;
 <label>Précision<select name="studs" id="studs"><option value="64">64 × 64 · 4 plaques</option><option value="96" selected>96 × 96 · 9 plaques</option><option value="128">128 × 128 · 16 plaques</option><option value="32">32 × 32 · 1 plaque</option></select></label><p id="scale"></p><button>Générer la maquette</button><button type="button" class="secondary" id="versailles">Versailles · IGN hors ligne</button><button type="button" class="secondary" id="house">Tester une maison · 40 m</button><button type="button" class="secondary" id="demo">Voir Paris hors ligne</button></form>
 <div id="status" role="status"></div>
 <small>Les limites de la zone sont envoyées à OpenStreetMap ou à Overpass et, selon la source, à l’IGN.</small></section>
-<article><h2 id="title">Versailles · IGN · 40 m</h2><div class="tools"><button id="rotate">↻ 90°</button><button id="flat">Vue du dessus</button><button id="zoom">Plein écran</button><b id="orientation"></b></div><canvas width="1100" height="800" id="preview"></canvas>
+<article><h2 id="title">Versailles · IGN · 40 m</h2><div class="tools"><button id="rotate">↻ 90°</button><button id="flat">Vue du dessus</button><button id="zoom">Plein écran</button><b id="orientation"></b></div><div id="navigation">
+<button data-move="ArrowLeft" aria-label="Vers la gauche">←</button>
+<button data-move="ArrowUp" aria-label="Vers le haut">↑</button>
+<button data-move="ArrowDown" aria-label="Vers le bas">↓</button>
+<button data-move="ArrowRight" aria-label="Vers la droite">→</button>
+<small>Faites glisser la maquette ou utilisez les flèches du clavier. Le déplacement charge la nouvelle zone en ligne.</small></div>
+<div id="moveStatus"></div><canvas tabindex="0" aria-label="Maquette déplaçable avec les flèches" width="1100" height="800" id="preview"></canvas>
 <p id="provenance"></p><small>Beige · sol &nbsp; Vert · végétation &nbsp; Bleu · eau &nbsp; Gris foncé · rues &nbsp; Blanc · façades &nbsp; Marron · porte &nbsp; Bleu foncé · fenêtres ou toit<br>Portes et fenêtres stylisées. Les toits et les hauteurs sont estimés si les données manquent.</small></article></main>
 <div id="result" hidden><h2 id="caption"></h2>
 <div class="layout"><section><h2 id="total"></h2><span id="bases"></span>

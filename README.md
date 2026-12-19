@@ -42,3 +42,9 @@ Pour comparer, choisissez « LiDAR HD » ou « Estimation sans LiDAR » puis cli
 Par défaut, le programme choisit la plus longue façade du bâtiment au centre ou à proximité et tourne toute la grille pour aligner ce mur sur les tenons. Les petits écarts de tracé proches des axes sont corrigés avant le calcul des briques. La largeur reste identique mais les coins du carré changent. La zone téléchargée est donc élargie pour couvrir les coins. Les maisons orientées différemment peuvent conserver des marches. Pour conserver le cadrage initial, choisissez « Garder le nord en haut ». La flèche de la notice indique le nord.
 
 Les exemples aligned.json, aligned_lidar.json et aligned.png utilisent les mêmes sources IGN et OpenStreetMap que les exemples de Versailles, avec la grille alignée sur la maison centrale.
+
+### Déplacer la zone
+
+Faites glisser la maquette avec la souris ou le doigt. Les flèches du clavier et celles au-dessus de la maquette déplacent le centre de 10 % du côté dans la direction affichée à l’écran. La vue du dessus et les rotations sont conservées. Les flèches restent disponibles pour modifier les champs du formulaire.
+
+Après 420 ms sans mouvement, la zone, la notice et la liste des briques sont recalculées en ligne. Cela fonctionne aussi depuis les exemples géographiques hors ligne de Versailles et Paris. La maison fictive ne possède pas de coordonnées. Si Google Maps est intégré, un clic ou un déplacement sur la carte recalcule également la zone.
