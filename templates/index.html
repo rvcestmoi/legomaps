@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier LegoMaps</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1180px;padding:3vw;background:#f4f3ec;color:#192f34;font:16px/1.5 system-ui}
+h1{font-size:clamp(32px,5vw,62px);letter-spacing:-.05em;margin:0}h2{margin:0 0 12px;font-size:21px}
+main,.layout{display:grid;grid-template-columns: minmax(290px,1fr) 2fr;gap:20px;margin-top:22px}
+section,article{background:white;border-radius:20px;padding:22px;min-width:0}a{color:#006953}
+input,select,button{padding:12px;border:1px solid #cad4d2;border-radius:10px;font:inherit;width:100%;margin:5px 0 14px}
+button{background:#006953;color:white;font-weight:bold;cursor:pointer;border:none}button:hover{background:#174843}
+.secondary{background:#ffcf55;color:#192f34}button:disabled{opacity:.5}canvas{width:100%;display:block}
+small{color:#496269}#map{height:300px}table{width:100%;border-collapse:collapse;font-size:14px}td{border-bottom:1px solid #eee;padding:5px}i{display:inline-block;width:14px;height:14px;border:1px solid #aaa;border-radius:4px;margin-right:6px}
+#status{color:#993700}.sheet{break-before:page}#sheets{display:none}
+@media(max-width:800px){main,.layout{grid-template-columns:1fr}}
+@media print{body{background:white;padding:0}main,button,footer,#stepView{display:none}.layout,#sheets{display:block}.sheet canvas{width:95%;margin:auto}section{padding:0}h1{font-size:24px}td{padding:1px}i{print-color-adjust:exact}}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tools button{width:auto;font-size:14px;margin:0;padding:8px 12px}#preview{background:#edf1f4;border-radius:14px;margin:12px 0;object-fit:contain;max-height:76vh}#preview:fullscreen{max-height:none}#detail{overflow:auto}#detail canvas{min-width:680px}</style>
+<header><b>● ● ● &nbsp; LEGOMAPS</b><h1>Mon quartier en briques</h1><span id="format"></span></header>
+<main>
+<section><h2>Choisir la zone</h2>
+{% if key %}<div id="map"></div>Cliquez sur la carte pour déplacer le carré.<br>{% endif %}
+<p>Dans <a href="https://www.google.com/maps" target="_blank" rel="noopener">Google Maps ↗</a>, faites un clic droit au centre voulu puis cliquez sur les coordonnées pour les copier.</p>
+<form id="settings"><label>Coordonnées ou URL avec @<input name="center" id="coords" required value="48.80196, 2.17700"></label>
+<label>Source<select name="source" id="source"><option value="auto">Auto · IGN en métropole</option><option value="ign">IGN + OpenStreetMap</option><option value="osm">OpenStreetMap seul</option></select></label>
+<label id="reliefOptions">Hauteur des bâtiments<select name="relief"><option value="lidar">LiDAR HD · France métropolitaine</option><option value="estimated">Estimation sans LiDAR</option></select></label>
+<label>Orientation<select name="alignment"><option value="auto">Aligner sur la façade centrale</option><option value="north">Garder le nord en haut</option></select></label>
+<small>Centrez la maison à redresser. Le carré tourne autour de ce point et ses coins changent.</small>
+<label>Côté du carré<select name="size" id="size">{% for s in [40,80,120,200,400,800,1200] %}<option value="{{s}}" {{'selected' if s==40}}>{{s}} m</option>{% endfor %}</select></label>
+<label>Précision<select name="studs" id="studs"><option value="64">64 × 64 · 4 plaques</option><option value="96" selected>96 × 96 · 9 plaques</option><option value="128">128 × 128 · 16 plaques</option><option value="32">32 × 32 · 1 plaque</option></select></label><p id="scale"></p><button>Générer la maquette</button><button type="button" class="secondary" id="versailles">Versailles · IGN hors ligne</button><button type="button" class="secondary" id="house">Tester une maison · 40 m</button><button type="button" class="secondary" id="demo">Voir Paris hors ligne</button></form>
+<div id="status" role="status"></div>
+<small>Les limites de la zone sont envoyées à OpenStreetMap ou à Overpass et, selon la source, à l’IGN.</small></section>
+<article><h2 id="title">Versailles · IGN · 40 m</h2><div class="tools"><button id="rotate">↻ 90°</button><button id="flat">Vue du dessus</button><button id="zoom">Plein écran</button><b id="orientation"></b></div><canvas width="1100" height="800" id="preview"></canvas>
+<p id="provenance"></p><small>Beige · sol &nbsp; Vert · végétation &nbsp; Bleu · eau &nbsp; Gris foncé · rues &nbsp; Blanc · façades &nbsp; Marron · porte &nbsp; Bleu foncé · fenêtres ou toit<br>Portes et fenêtres stylisées. Les toits et les hauteurs sont estimés si les données manquent.</small></article></main>
+<div id="result" hidden><h2 id="caption"></h2>
+<div class="layout"><section><h2 id="total"></h2><span id="bases"></span>
+<table><thead><tr><th>Couleur</th><th>Taille</th><th>Réf.</th><th>Qté</th></tr></thead><tbody id="items"></tbody></table>
+<button id="csv">Exporter la liste CSV</button><button onclick="print()" class="secondary">Imprimer / Enregistrer en PDF</button></section>
+<article id="stepView"><h2>Notice de montage</h2><select id="step"></select><div id="detail"></div></article></div>
+<p>Posez les plaques à plat dans le sens de la notice. Commencez en haut à gauche. Chaque contour noir délimite une brique. Les zones estompées montrent le support déjà monté. Les hauteurs sont simplifiées.</p>
+<p id="sources"></p><p>© <a href="https://www.openstreetmap.org/copyright">Contributeurs OpenStreetMap</a> · ODbL</p><div id="sheets"></div></div>
+<script>const colors={{colors|tojson}}</script><script src="/static/main.js?v={{script_version}}"></script>
+{% if key %}<script async src="https://maps.googleapis.com/maps/api/js?key={{key}}&callback=initMap"></script>{% endif %}
+</html>
+
+
+
+
+
